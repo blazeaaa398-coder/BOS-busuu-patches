@@ -14,12 +14,12 @@ group = "app.morphe"
 
 patches {
     about {
-        name = "kasimeka's patches for Morphe"
-        description = "Patches for Busuu, CIB Pay, and Google Photos for use with Morphe."
-        source = "https://github.com/kasimeka/morphe-patches"
-        author = "kasimeka"
-        contact = "https://github.com/kasimeka/morphe-patches/issues"
-        website = "https://github.com/kasimeka/morphe-patches"
+        name = "BOS Busuu Patches"
+        description = "Busuu patches for use with Morphe (BOS fork of kasimeka/morphe-patches, trimmed to Busuu only)."
+        source = "https://github.com/blazeaaa398-coder/BOS-busuu-patches"
+        author = "BOS (fork of kasimeka)"
+        contact = "https://github.com/blazeaaa398-coder/BOS-busuu-patches/issues"
+        website = "https://morphe.software/add-source?github=blazeaaa398-coder/BOS-busuu-patches"
         license = "GNU General Public License v3.0, with additional GPL section 7 requirements"
     }
 }
@@ -35,7 +35,6 @@ configurations.all {
 
 dependencies {
     compileOnly(libs.gson)
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     patchListGeneratorClasspath(libs.gson)
 
     compileOnly(libs.guava)
@@ -46,7 +45,6 @@ dependencies {
     // Android API level 26 is the minimum API the patches are compiled for (see buildAndroid).
     signature(libs.android.api.signature) { artifact { type = "signature" } }
 
-    testImplementation("junit:junit:4.13.2")
 }
 
 animalsniffer {
@@ -56,34 +54,7 @@ animalsniffer {
 }
 
 tasks {
-    register<JavaExec>("checkStringResources") {
-        description = "Checks resource strings for invalid formatting"
-
-        dependsOn(compileKotlin)
-
-        classpath = sourceSets["main"].runtimeClasspath
-        mainClass.set("app.morphe.util.resource.CheckStringResourcesKt")
-    }
-
     named<Jar>("jar") {
-        exclude("app/morphe/util/DevPatchRunner*")
-    }
-
-    register<JavaExec>("runPatcher") {
-        description = "Patches an APK with the bundle built by buildAndroid. Pass -PinputApk and -POutputApk."
-
-        dependsOn(compileKotlin, jar)
-
-        classpath = files(jar.get().archiveFile) + sourceSets["main"].runtimeClasspath
-        mainClass.set("app.morphe.util.DevPatchRunnerKt")
-        doFirst {
-            args = listOf(
-                jar.get().archiveFile.get().asFile.path,
-                rootProject.file(requireNotNull(project.findProperty("inputApk")) { "Pass -PinputApk=<apk>" }.toString()).path,
-                rootProject.file(requireNotNull(project.findProperty("outputApk")) { "Pass -PoutputApk=<apk>" }.toString()).path,
-                project.findProperty("enablePatches")?.toString().orEmpty(),
-            )
-        }
     }
 
     register<JavaExec>("generatePatchesList") {
@@ -159,10 +130,6 @@ tasks {
     }
 }
 
-val includeCibPay = providers.gradleProperty("includeCibPay").map(String::toBoolean).getOrElse(false)
-if (includeCibPay) {
-    sourceSets["main"].kotlin.srcDir("src/cibpay/kotlin")
-}
 
 kotlin {
     compilerOptions {
