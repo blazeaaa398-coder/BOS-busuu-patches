@@ -46,7 +46,7 @@ val darkLauncherIconPatch = resourcePatch(
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)
 
     execute {
-        decode("res/mipmap-anydpi-v26*", "res/drawable-anydpi-v26*", "res/mipmap-anydpi*", "res/drawable-anydpi*")
+        decode("res/mipmap*", "res/drawable*")
         val res = get("res")
         if (!res.isDirectory) throw PatchException("Decoded res directory was not found.")
 
@@ -112,7 +112,26 @@ val darkLauncherIconPatch = resourcePatch(
                 written++
             }
         }
-        if (written == 0) throw PatchException("No adaptive launcher icon found in Google Photos.")
+        if (written == 0) {
+            // Fallback: Photos 8.3/8.4 ships the adaptive icon at
+            // res/mipmap-v26/photos_launchericon_release_adaptive.xml with a
+            // <bitmap> foreground. If decoding missed it, write the night
+            // variant by its known name instead of failing the whole patch.
+            val fallback = buildString {
+                appendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>")
+                appendLine("<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">")
+                appendLine("    <background android:drawable=\"@drawable/$NIGHT_BACKGROUND\" />")
+                appendLine("    <foreground>")
+                appendLine("        <bitmap android:src=\"@mipmap/adaptiveproduct_photos_foreground_color_108\" />")
+                appendLine("    </foreground>")
+                appendLine("    <monochrome android:drawable=\"@drawable/photos_launchericon_release_monochrome\" />")
+                appendLine("</adaptive-icon>")
+            }
+            File(res, "mipmap-night-v26/photos_launchericon_release_adaptive.xml").apply {
+                parentFile.mkdirs()
+                writeText(fallback)
+            }
+        }
 
     }
 }
