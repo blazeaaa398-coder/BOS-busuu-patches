@@ -30,7 +30,7 @@ jobs:
           d = json.load(open("patches-list.json"))
           got = {p["name"]: p["default"] for p in d["patches"]}
           print("version", d["version"], "patches", got)
-          assert d["version"] == "1.3.6", d["version"]
+          assert d["version"] == "1.3.7", d["version"]
           assert got == {
               "AMOLED dark theme": True,
               "Custom branding": False,
@@ -39,6 +39,7 @@ jobs:
               "Storage toolkit": True,
               "Timeline folder filter": False,
               "Unlimited backup": True,
+              "Remove telemetry": True,
           }, got
           pkgs = {c["packageName"] for p in d["patches"] for c in (p["compatiblePackages"] or [])}
           assert pkgs == {"com.busuu.android.enc", "com.google.android.apps.photos"}, pkgs
@@ -54,5 +55,5 @@ jobs:
           test -n "$MPP"
           gh release create "v$VERSION" "$MPP" patches-list.json \
             --title "BOS Busuu + Google Photos Patches v$VERSION" \
-            --notes "BOS fork of kasimeka/morphe-patches v1.3.4. Busuu (Enable Premium) + Google Photos 8.3.0.1032258758 / 8.4.0.1038368332 (Unlimited backup, GmsCore support, Storage toolkit, AMOLED dark theme default on; Timeline folder filter, Custom branding default off). CIB Pay cut. Note: on-device AI models auto-download from Google CDN on launch (upstream default, kept). Patched Photos is a separate app (app.morphe.android.apps.photos) signing in via MicroG-RE. See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
+            --notes "BOS fork of kasimeka/morphe-patches v1.3.4. Busuu (Enable Premium) + Google Photos 8.3.0.1032258758 / 8.4.0.1038368332 (Unlimited backup, GmsCore support, Storage toolkit, AMOLED dark theme, Remove telemetry default on; Timeline folder filter, Custom branding default off). CIB Pay cut. Note: on-device AI models auto-download from Google CDN on launch (upstream default, kept). Patched Photos is a separate app (app.morphe.android.apps.photos) signing in via MicroG-RE. See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
             || gh release upload "v$VERSION" "$MPP" patches-list.json --clobber
