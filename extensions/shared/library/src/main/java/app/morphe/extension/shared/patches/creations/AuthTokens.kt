@@ -12,7 +12,7 @@ internal object AuthTokens {
     private const val TIMEOUT_SECONDS = 4L
     private const val NO_ACTIVE_ACCOUNT = -99
     private const val GOOGLE_ACCOUNT = "com.google"
-    private const val MICROG_ACCOUNT = "app.revanced"
+    private const val MICROG_ACCOUNT = "app.morphe"
     private val ACCOUNT_TYPES = listOf(MICROG_ACCOUNT, GOOGLE_ACCOUNT)
     private val SCOPES =
         listOf(
