@@ -43,7 +43,7 @@ object SessionLogManager {
     private const val BYTES_PER_MB = 1024 * 1024
     private val EXIT_REASON_MAX_AGE_MS = TimeUnit.DAYS.toMillis(1)
     private val GMS_PACKAGES =
-        listOf("app.revanced.android.gms", "com.google.android.gms", "org.microg.gms.core")
+        listOf("app.morphe.android.gms", "app.revanced.android.gms", "com.google.android.gms", "org.microg.gms.core")
 
     private val recorder = AtomicReference<Recorder>(Recorder.Idle)
     private val control = Executors.newSingleThreadExecutor()
