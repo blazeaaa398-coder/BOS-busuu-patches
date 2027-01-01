@@ -13,7 +13,7 @@ import kotlin.system.exitProcess
 /** Sends the user to install GmsCore (MicroG) when the patched app cannot find it. */
 @Suppress("FunctionOnlyReturningConstant") // the patch replaces these bodies
 object GmsCoreSupportPatch {
-    private const val REVANCED_VENDOR = "app.revanced"
+    private const val MORPHE_VENDOR = "app.morphe"
     private const val MICROG_DOWNLOAD_URL = "https://morphe.software/microg"
 
     /** Where the user gets GmsCore: a download page, or a web search for the package. */
@@ -42,12 +42,12 @@ object GmsCoreSupportPatch {
     @JvmStatic @Suppress("UnusedPrivateMember") private fun getOriginalPackageName(): String? = null
 
     // Fingerprinted by the patch (private and static) to set the GmsCore vendor.
-    @JvmStatic private fun getGmsCoreVendorGroupId(): String = REVANCED_VENDOR
+    @JvmStatic private fun getGmsCoreVendorGroupId(): String = MORPHE_VENDOR
 
     private fun gmsCorePackage() = "${getGmsCoreVendorGroupId()}.android.gms"
 
     private fun sourceFor(vendor: String): GmsCoreSource =
-        if (vendor == REVANCED_VENDOR) {
+        if (vendor == MORPHE_VENDOR) {
             GmsCoreSource.Link(MICROG_DOWNLOAD_URL)
         } else {
             GmsCoreSource.Search("$vendor.android.gms")
