@@ -32,7 +32,7 @@ internal object ServiceCheckFingerprint : Fingerprint(
     strings = listOf("Google Play Services not available")
 )
 
-internal object GmsCoreSupportFingerprint : Fingerprint(
+internal object PhotosGmsCoreSupportFingerprint : Fingerprint(
     definingClass = EXTENSION_CLASS_DESCRIPTOR,
     name = "getGmsCoreVendorGroupId",
     accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.STATIC, AccessFlags.FINAL),
@@ -40,7 +40,7 @@ internal object GmsCoreSupportFingerprint : Fingerprint(
     parameters = listOf()
 )
 
-internal object OriginalPackageNameExtensionFingerprint : Fingerprint(
+internal object PhotosOriginalPackageNameExtensionFingerprint : Fingerprint(
     definingClass = EXTENSION_CLASS_DESCRIPTOR,
     name = "getOriginalPackageName",
     accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.STATIC, AccessFlags.FINAL),
