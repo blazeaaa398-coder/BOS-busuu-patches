@@ -23,16 +23,25 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :patches:buildAndroid generatePatchesList --no-daemon -Pgpr.user=${{ github.actor }} -Pgpr.key=${{ secrets.GITHUB_TOKEN }}
-      - name: Verify bundle contains only the Busuu patch
+      - name: Verify bundle patches and defaults
         run: |
           python3 - <<'PY'
           import json
           d = json.load(open("patches-list.json"))
-          names = [p["name"] for p in d["patches"]]
-          pkgs = [c["packageName"] for p in d["patches"] for c in (p["compatiblePackages"] or [])]
-          print("version", d["version"], "patches", names, "packages", pkgs)
-          assert names == ["Enable Premium"], names
-          assert pkgs == ["com.busuu.android.enc"], pkgs
+          got = {p["name"]: p["default"] for p in d["patches"]}
+          print("version", d["version"], "patches", got)
+          assert d["version"] == "1.3.5", d["version"]
+          assert got == {
+              "AMOLED dark theme": True,
+              "Custom branding": False,
+              "Enable Premium": True,
+              "GmsCore support": True,
+              "Storage toolkit": True,
+              "Timeline folder filter": False,
+              "Unlimited backup": True,
+          }, got
+          pkgs = {c["packageName"] for p in d["patches"] for c in (p["compatiblePackages"] or [])}
+          assert pkgs == {"com.busuu.android.enc", "com.google.android.apps.photos"}, pkgs
           PY
           ls -l patches/build/libs/*.mpp
       - name: Create release
@@ -44,6 +53,6 @@ jobs:
           echo "version=$VERSION mpp=$MPP"
           test -n "$MPP"
           gh release create "v$VERSION" "$MPP" patches-list.json \
-            --title "BOS Busuu Patches v$VERSION" \
-            --notes "BOS fork of kasimeka/morphe-patches v1.3.1, trimmed to Busuu only (1 patch: Enable Premium, Busuu 32.44.1(1717099)). Cut: Google Photos (incl. device/feature spoofing, GmsCore, AuthTokens extension) and CIB Pay. See BOS-AUDIT.md. Premium Plus needs the exact 32.44.1 build; on newer Busuu (Play 32.52.2) premium may fail to patch or not unlock. Not device-tested, unsigned by upstream key." \
+            --title "BOS Busuu + Google Photos Patches v$VERSION" \
+            --notes "BOS fork of kasimeka/morphe-patches v1.3.4. Busuu (Enable Premium) + Google Photos 8.3.0.1032258758 / 8.4.0.1038368332 (Unlimited backup, GmsCore support, Storage toolkit, AMOLED dark theme default on; Timeline folder filter, Custom branding default off). CIB Pay cut. Note: on-device AI models auto-download from Google CDN on launch (upstream default, kept). Patched Photos is a separate app (app.morphe.android.apps.photos) signing in via MicroG-RE. See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
             || gh release upload "v$VERSION" "$MPP" patches-list.json --clobber
