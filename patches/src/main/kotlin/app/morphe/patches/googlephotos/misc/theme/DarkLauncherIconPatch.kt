@@ -5,7 +5,6 @@ import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import org.w3c.dom.Element
 import java.io.File
-import javax.imageio.ImageIO
 
 private const val NIGHT_BACKGROUND = "bos_photos_icon_background_night"
 
@@ -25,22 +24,6 @@ private val NIGHT_BACKGROUND_DRAWABLE = """
     </shape>
 """.trimIndent()
 
-private fun gradientRgb(y: Int, height: Int): Int {
-    val t = if (height <= 1) 0.0 else y.toDouble() / (height - 1)
-    val stops = arrayOf(
-        doubleArrayOf(0.0, 0x38.toDouble()),
-        doubleArrayOf(0.5, 0x26.toDouble()),
-        doubleArrayOf(1.0, 0x14.toDouble()),
-    )
-    val value = if (t <= 0.5) {
-        stops[0][1] + (stops[1][1] - stops[0][1]) * (t / 0.5)
-    } else {
-        stops[1][1] + (stops[2][1] - stops[1][1]) * ((t - 0.5) / 0.5)
-    }
-    val grey = value.toInt().coerceIn(0, 255)
-    return (grey shl 16) or (grey shl 8) or grey
-}
-
 /**
  * Dark launcher icon in night mode, like the BOS Brave icon: the stock
  * colour pinwheel on a black-grey gradient instead of the white background.
@@ -49,9 +32,7 @@ private fun gradientRgb(y: Int, height: Int): Int {
  * white background layer. This patch adds night-qualified copies of every
  * adaptive launcher icon with the background swapped for the gradient
  * drawable, keeping foreground and monochrome (themed icon) layers as-is.
- * Night-qualified copies of the known launcher PNGs are also written with
- * opaque near-white pixels recoloured to the same gradient by height, so
- * legacy/flat icon variants do not stay white either. The day icon is not
+ * The day icon is not
  * touched. Whether the launcher picks the night variant up and redraws on
  * a theme change depends on the launcher (ColorOS included) and can only
  * be checked on the device.
@@ -123,45 +104,5 @@ val darkLauncherIconPatch = resourcePatch(
         }
         if (written == 0) throw PatchException("No adaptive launcher icon found in Google Photos.")
 
-        // Night copies of the known launcher PNGs with baked-in white
-        // recoloured to the gradient. Transparent pixels stay transparent,
-        // so a pinwheel-only foreground is unchanged apart from any opaque
-        // near-white parts.
-        val pngNames = listOf(
-            "adaptiveproduct_photos_2025_foreground_color_108.png",
-            "product_logo_photos_2025_launcher_color_48.png",
-            "product_logo_photos_2025_round_launcher_color_48.png",
-        )
-        for (density in listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")) {
-            for (name in pngNames) {
-                val source = File(res, "mipmap-$density/$name")
-                if (!source.isFile) continue
-                val image = ImageIO.read(source) ?: continue
-                var changed = false
-                for (y in 0 until image.height) {
-                    val gradient = gradientRgb(y, image.height)
-                    for (x in 0 until image.width) {
-                        val argb = image.getRGB(x, y)
-                        val alpha = argb ushr 24
-                        if (alpha < 200) continue
-                        val r = (argb shr 16) and 0xff
-                        val g = (argb shr 8) and 0xff
-                        val b = argb and 0xff
-                        if (r >= 240 && g >= 240 && b >= 240) {
-                            image.setRGB(x, y, (alpha shl 24) or gradient)
-                            changed = true
-                        }
-                    }
-                }
-                if (!changed) continue
-                val target = File(res, "mipmap-night-$density/$name")
-                target.parentFile.mkdirs()
-                target.outputStream().use { out ->
-                    if (!ImageIO.write(image, "png", out)) {
-                        throw PatchException("Could not write night launcher icon $name.")
-                    }
-                }
-            }
-        }
     }
 }
