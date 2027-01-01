@@ -48,7 +48,7 @@ private val FIREBASE_OFF = mapOf(
 
 @Suppress("unused")
 val photosRemoveTelemetryPatch = resourcePatch(
-    name = "Remove telemetry",
+    name = "Remove telemetry & analytics",
     description = "Stops Firebase Analytics, Crashlytics, logging, performance reports, surveys and Cronet telemetry, and removes the advertising ID permission.",
     default = true,
 ) {
