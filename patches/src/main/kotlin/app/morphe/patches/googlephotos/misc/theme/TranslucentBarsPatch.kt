@@ -23,18 +23,18 @@ val translucentBarsPatch = resourcePatch(
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)
 
     execute {
-        decode("res/values-night*/colors*.xml", "res/values/colors*.xml")
+        decode("res/values-night*", "res/values/colors*.xml", "res/values-v*/colors*.xml")
         val res = get("res")
         if (!res.isDirectory) throw PatchException("Decoded res directory was not found.")
 
         var changed = 0
         res.listFiles().orEmpty()
-            .filter { it.isDirectory && (it.name == "values" || it.name.startsWith("values-night")) }
+            .filter { it.isDirectory && it.name.startsWith("values") }
             .forEach { dir ->
-                val night = dir.name.startsWith("values-night")
+                val night = dir.name.contains("-night")
                 val tint = if (night) "#59000000" else "#59ffffff"
                 dir.listFiles().orEmpty()
-                    .filter { it.isFile && it.name.startsWith("colors") && it.extension == "xml" }
+                    .filter { it.isFile && it.extension == "xml" }
                     .forEach { file ->
                         if ("photos_theme_bottom_nav_background" !in file.readText()) return@forEach
                         document("res/${dir.name}/${file.name}").use { doc ->
