@@ -46,7 +46,7 @@ val darkLauncherIconPatch = resourcePatch(
     compatibleWith(AppCompatibilities.GOOGLE_PHOTOS)
 
     execute {
-        decode("res/mipmap*", "res/drawable*")
+        decode("res/mipmap-anydpi-v26*", "res/drawable-anydpi-v26*", "res/mipmap-anydpi*", "res/drawable-anydpi*")
         val res = get("res")
         if (!res.isDirectory) throw PatchException("Decoded res directory was not found.")
 
@@ -70,15 +70,25 @@ val darkLauncherIconPatch = resourcePatch(
                     monochrome = xml.getElementsByTagName("monochrome").item(0) as? Element
                 }
                 val fg = foreground ?: continue
-                if (fg.getAttribute("android:drawable").isEmpty()) continue
 
-                fun layer(tag: String, element: Element): String {
+                fun attrsOf(element: Element): String {
                     val attrs = element.attributes
-                    val rendered = (0 until attrs.length).joinToString(" ") { index ->
+                    return (0 until attrs.length).joinToString(" ") { index ->
                         val attr = attrs.item(index)
                         "${attr.nodeName}=\"${attr.nodeValue}\""
                     }
-                    return "    <$tag $rendered />"
+                }
+                fun layer(tag: String, element: Element): String {
+                    val rendered = attrsOf(element)
+                    // Foreground/monochrome may wrap an <inset> child instead
+                    // of carrying android:drawable directly (Photos does).
+                    val children = (0 until element.childNodes.length)
+                        .mapNotNull { element.childNodes.item(it) as? Element }
+                    if (children.isEmpty()) return "    <$tag $rendered />"
+                    val inner = children.joinToString("\n") { child ->
+                        "        <${child.tagName} ${attrsOf(child)} />"
+                    }
+                    return "    <$tag $rendered>\n$inner\n    </$tag>"
                 }
 
                 val nightIcon = buildString {
