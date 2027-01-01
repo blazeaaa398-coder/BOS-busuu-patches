@@ -272,7 +272,7 @@ fun gmsCoreSupportPatch(
         }
 
         // Set original and patched package names for extension to use.
-        OriginalPackageNameExtensionFingerprint.method.returnEarly(fromPackageName)
+        PhotosOriginalPackageNameExtensionFingerprint.method.returnEarly(fromPackageName)
 
         // Verify GmsCore is installed and whitelisted for power optimizations and background usage.
         mainActivityOnCreateFingerprint.method.addInstruction(
@@ -282,7 +282,7 @@ fun gmsCoreSupportPatch(
         )
 
         // Change the vendor of GmsCore in the extension.
-        GmsCoreSupportFingerprint.method.returnEarly(
+        PhotosGmsCoreSupportFingerprint.method.returnEarly(
             GMS_CORE_VENDOR_GROUP_ID
         )
 
