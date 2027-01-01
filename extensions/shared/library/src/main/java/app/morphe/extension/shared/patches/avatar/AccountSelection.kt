@@ -12,7 +12,7 @@ internal object AccountSelection {
     const val NATIVE_ACTIVE_KEY = "key.active-account-key"
     const val NATIVE_PREFS = "accounts"
 
-    private const val ACCOUNT_TYPE = "app.revanced"
+    private const val ACCOUNT_TYPE = "app.morphe"
     private const val MORPHE_PREFS = "morphe_account_prefs"
     private const val KEY_SELECTED_INDEX = "selected_account_index"
     // Morphe's stored index for "use without an account"; read back only through stored().
