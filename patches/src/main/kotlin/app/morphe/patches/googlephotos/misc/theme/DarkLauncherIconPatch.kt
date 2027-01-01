@@ -1,7 +1,6 @@
 package app.morphe.patches.googlephotos.misc.theme
 
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import org.w3c.dom.Element
@@ -67,10 +66,10 @@ val darkLauncherIconPatch = resourcePatch(
 
     execute {
         decode("res/mipmap*", "res/drawable*")
-        val res = this["res"]
+        val res = get("res")
         if (!res.isDirectory) throw PatchException("Decoded res directory was not found.")
 
-        resourceFile("res/drawable-night/$NIGHT_BACKGROUND.xml").apply {
+        File(res, "drawable-night/$NIGHT_BACKGROUND.xml").apply {
             parentFile.mkdirs()
             writeText(NIGHT_BACKGROUND_DRAWABLE)
         }
@@ -115,7 +114,7 @@ val darkLauncherIconPatch = resourcePatch(
                 val parts = dir.name.split("-").toMutableList()
                 parts.add(1, "night")
                 val nightDir = parts.joinToString("-")
-                resourceFile("res/$nightDir/${icon.name}").apply {
+                File(res, "$nightDir/${icon.name}").apply {
                     parentFile.mkdirs()
                     writeText(nightIcon)
                 }
@@ -155,7 +154,7 @@ val darkLauncherIconPatch = resourcePatch(
                     }
                 }
                 if (!changed) continue
-                val target = resourceFile("res/mipmap-night-$density/$name")
+                val target = File(res, "mipmap-night-$density/$name")
                 target.parentFile.mkdirs()
                 target.outputStream().use { out ->
                     if (!ImageIO.write(image, "png", out)) {

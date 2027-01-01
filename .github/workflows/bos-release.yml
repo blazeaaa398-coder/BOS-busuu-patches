@@ -41,6 +41,7 @@ jobs:
               "Unlimited backup": True,
               "Remove telemetry & analytics": True,
               "Dark launcher icon": True,
+              "Translucent bars (glass tint)": False,
           }, got
           pkgs = {c["packageName"] for p in d["patches"] for c in (p["compatiblePackages"] or [])}
           assert pkgs == {"com.busuu.android.enc", "com.google.android.apps.photos"}, pkgs
