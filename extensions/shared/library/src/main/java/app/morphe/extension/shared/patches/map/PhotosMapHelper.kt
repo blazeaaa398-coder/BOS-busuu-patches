@@ -10,7 +10,7 @@ import app.morphe.extension.shared.Utils
  * the Places grid from jumping, and serves the "my location" button from the device's own location.
  */
 object PhotosMapHelper {
-    private const val GMS_CORE_PACKAGE = "app.revanced.android.gms"
+    private const val GMS_CORE_PACKAGE = "app.morphe.android.gms"
     private const val MAP_POLL_ATTEMPTS = 8
     private const val MAP_POLL_INTERVAL_MILLIS = 300L
 
