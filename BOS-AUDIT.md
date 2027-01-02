@@ -1,6 +1,8 @@
 # BOS audit — Busuu + Google Photos patches (2027-01-01)
 
-Upstream: kasimeka/morphe-patches stable **v1.3.4**. This fork (v1.3.5)
+Upstream: kasimeka/morphe-patches stable **v1.3.5** (toolkit fixes #10
+trash-provider resolution + #12 Safe Offload stale clearance, cherry-picked
+7c88647 + 8524d43 onto bos-v1.3.12; audited CLEAN 2027-01-02). This fork (v1.3.13)
 keeps Busuu + Google Photos and cuts CIB Pay whole (source dir and the
 `-PincludeCibPay` opt-in). Earlier BOS trim (v1.3.2) was Busuu only;
 Google Photos was re-added 2027-01-01 at the owner's request after audit.

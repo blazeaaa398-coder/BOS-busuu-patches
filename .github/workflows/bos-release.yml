@@ -22,7 +22,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x gradlew
-          ./gradlew :patches:buildAndroid generatePatchesList --no-daemon -Pgpr.user=${{ github.actor }} -Pgpr.key=${{ secrets.GITHUB_TOKEN }}
+          ./gradlew :extensions:shared:library:testDebugUnitTest :patches:buildAndroid generatePatchesList --no-daemon -Pgpr.user=${{ github.actor }} -Pgpr.key=${{ secrets.GITHUB_TOKEN }}
       - name: Verify bundle patches and defaults
         run: |
           python3 - <<'PY'
@@ -30,7 +30,7 @@ jobs:
           d = json.load(open("patches-list.json"))
           got = {p["name"]: p["default"] for p in d["patches"]}
           print("version", d["version"], "patches", got)
-          assert d["version"] == "1.3.12", d["version"]
+          assert d["version"] == "1.3.13", d["version"]
           assert got == {
               "AMOLED dark theme": True,
               "Custom branding": False,
@@ -57,5 +57,5 @@ jobs:
           test -n "$MPP"
           gh release create "v$VERSION" "$MPP" patches-list.json \
             --title "BOS Busuu + Google Photos Patches v$VERSION" \
-            --notes "BOS fork of kasimeka/morphe-patches v1.3.4. Busuu (Enable Premium) + Google Photos 8.3.0.1032258758 / 8.4.0.1038368332 (Unlimited backup, GmsCore support, Storage toolkit, AMOLED dark theme, Remove telemetry & analytics, Dark launcher icon default on; Timeline folder filter, Custom branding default off). CIB Pay cut. Note: on-device AI models auto-download from Google CDN on launch (upstream default, kept). Patched Photos is a separate app (app.morphe.android.apps.photos) signing in via Morphe MicroG 8 (app.morphe.android.gms). See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
+            --notes "BOS fork of kasimeka/morphe-patches v1.3.5 (toolkit trash-provider #10 + Safe Offload stale-clearance #12 fixes). Busuu (Enable Premium) + Google Photos 8.3.0.1032258758 / 8.4.0.1038368332 (Unlimited backup, GmsCore support, Storage toolkit, AMOLED dark theme, Remove telemetry & analytics, Dark launcher icon default on; Timeline folder filter, Custom branding, Translucent bars (glass tint) default off). CIB Pay cut. Note: on-device AI models auto-download from Google CDN on launch (upstream default, kept). Patched Photos is a separate app (app.morphe.android.apps.photos) signing in via Morphe MicroG 8 (app.morphe.android.gms). See BOS-AUDIT.md. Not device-tested, unsigned by upstream key." \
             || gh release upload "v$VERSION" "$MPP" patches-list.json --clobber
